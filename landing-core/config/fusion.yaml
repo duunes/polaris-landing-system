@@ -1,0 +1,6 @@
+fusion:
+  max_beacon_age_ms: 100
+  max_lidar_age_ms: 100
+  lowpass_alpha_xy: 0.35
+  lowpass_alpha_z: 0.4
+  max_position_jump_m: 1.0

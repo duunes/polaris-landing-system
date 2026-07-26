@@ -1,0 +1,62 @@
+[
+{
+  "directory": "/home/rouven/polaris-landing-system/build/landing-core",
+  "command": "/usr/bin/c++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/home/rouven/polaris-landing-system/landing-core/include -isystem /usr/include/opencv4 -isystem /usr/include/eigen3 -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -o CMakeFiles/polaris_core.dir/src/camera/frame_ring_buffer.cpp.o -c /home/rouven/polaris-landing-system/landing-core/src/camera/frame_ring_buffer.cpp",
+  "file": "/home/rouven/polaris-landing-system/landing-core/src/camera/frame_ring_buffer.cpp",
+  "output": "CMakeFiles/polaris_core.dir/src/camera/frame_ring_buffer.cpp.o"
+},
+{
+  "directory": "/home/rouven/polaris-landing-system/build/landing-core",
+  "command": "/usr/bin/c++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/home/rouven/polaris-landing-system/landing-core/include -isystem /usr/include/opencv4 -isystem /usr/include/eigen3 -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -o CMakeFiles/polaris_core.dir/src/camera/camera_service.cpp.o -c /home/rouven/polaris-landing-system/landing-core/src/camera/camera_service.cpp",
+  "file": "/home/rouven/polaris-landing-system/landing-core/src/camera/camera_service.cpp",
+  "output": "CMakeFiles/polaris_core.dir/src/camera/camera_service.cpp.o"
+},
+{
+  "directory": "/home/rouven/polaris-landing-system/build/landing-core",
+  "command": "/usr/bin/c++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/home/rouven/polaris-landing-system/landing-core/include -isystem /usr/include/opencv4 -isystem /usr/include/eigen3 -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -o CMakeFiles/polaris_core.dir/src/detector/beacon_detector.cpp.o -c /home/rouven/polaris-landing-system/landing-core/src/detector/beacon_detector.cpp",
+  "file": "/home/rouven/polaris-landing-system/landing-core/src/detector/beacon_detector.cpp",
+  "output": "CMakeFiles/polaris_core.dir/src/detector/beacon_detector.cpp.o"
+},
+{
+  "directory": "/home/rouven/polaris-landing-system/build/landing-core",
+  "command": "/usr/bin/c++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/home/rouven/polaris-landing-system/landing-core/include -isystem /usr/include/opencv4 -isystem /usr/include/eigen3 -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -o CMakeFiles/polaris_core.dir/src/detector/geometric_matcher.cpp.o -c /home/rouven/polaris-landing-system/landing-core/src/detector/geometric_matcher.cpp",
+  "file": "/home/rouven/polaris-landing-system/landing-core/src/detector/geometric_matcher.cpp",
+  "output": "CMakeFiles/polaris_core.dir/src/detector/geometric_matcher.cpp.o"
+},
+{
+  "directory": "/home/rouven/polaris-landing-system/build/landing-core",
+  "command": "/usr/bin/c++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/home/rouven/polaris-landing-system/landing-core/include -isystem /usr/include/opencv4 -isystem /usr/include/eigen3 -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -o CMakeFiles/polaris_core.dir/src/web/debug_frame_publisher.cpp.o -c /home/rouven/polaris-landing-system/landing-core/src/web/debug_frame_publisher.cpp",
+  "file": "/home/rouven/polaris-landing-system/landing-core/src/web/debug_frame_publisher.cpp",
+  "output": "CMakeFiles/polaris_core.dir/src/web/debug_frame_publisher.cpp.o"
+},
+{
+  "directory": "/home/rouven/polaris-landing-system/build/landing-core",
+  "command": "/usr/bin/c++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/home/rouven/polaris-landing-system/landing-core/include -isystem /usr/include/opencv4 -isystem /usr/include/eigen3 -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -o CMakeFiles/polaris_core.dir/src/common/config.cpp.o -c /home/rouven/polaris-landing-system/landing-core/src/common/config.cpp",
+  "file": "/home/rouven/polaris-landing-system/landing-core/src/common/config.cpp",
+  "output": "CMakeFiles/polaris_core.dir/src/common/config.cpp.o"
+},
+{
+  "directory": "/home/rouven/polaris-landing-system/build/landing-core",
+  "command": "/usr/bin/c++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/home/rouven/polaris-landing-system/landing-core/include -isystem /usr/include/opencv4 -isystem /usr/include/eigen3 -O3 -DNDEBUG -std=c++20 -o CMakeFiles/polaris-landing-core.dir/src/main.cpp.o -c /home/rouven/polaris-landing-system/landing-core/src/main.cpp",
+  "file": "/home/rouven/polaris-landing-system/landing-core/src/main.cpp",
+  "output": "CMakeFiles/polaris-landing-core.dir/src/main.cpp.o"
+},
+{
+  "directory": "/home/rouven/polaris-landing-system/build/landing-core",
+  "command": "/usr/bin/c++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/home/rouven/polaris-landing-system/landing-core/include -isystem /usr/include/opencv4 -isystem /usr/include/eigen3 -O3 -DNDEBUG -std=c++20 -o CMakeFiles/polaris-offline.dir/src/offline_main.cpp.o -c /home/rouven/polaris-landing-system/landing-core/src/offline_main.cpp",
+  "file": "/home/rouven/polaris-landing-system/landing-core/src/offline_main.cpp",
+  "output": "CMakeFiles/polaris-offline.dir/src/offline_main.cpp.o"
+},
+{
+  "directory": "/home/rouven/polaris-landing-system/build/landing-core",
+  "command": "/usr/bin/c++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/home/rouven/polaris-landing-system/landing-core/include -isystem /usr/include/opencv4 -isystem /usr/include/eigen3 -O3 -DNDEBUG -std=c++20 -o CMakeFiles/frame_ring_buffer_test.dir/tests/frame_ring_buffer_test.cpp.o -c /home/rouven/polaris-landing-system/landing-core/tests/frame_ring_buffer_test.cpp",
+  "file": "/home/rouven/polaris-landing-system/landing-core/tests/frame_ring_buffer_test.cpp",
+  "output": "CMakeFiles/frame_ring_buffer_test.dir/tests/frame_ring_buffer_test.cpp.o"
+},
+{
+  "directory": "/home/rouven/polaris-landing-system/build/landing-core",
+  "command": "/usr/bin/c++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/home/rouven/polaris-landing-system/landing-core/include -isystem /usr/include/opencv4 -isystem /usr/include/eigen3 -O3 -DNDEBUG -std=c++20 -o CMakeFiles/beacon_detector_test.dir/tests/beacon_detector_test.cpp.o -c /home/rouven/polaris-landing-system/landing-core/tests/beacon_detector_test.cpp",
+  "file": "/home/rouven/polaris-landing-system/landing-core/tests/beacon_detector_test.cpp",
+  "output": "CMakeFiles/beacon_detector_test.dir/tests/beacon_detector_test.cpp.o"
+}
+]

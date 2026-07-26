@@ -1,0 +1,5 @@
+mavlink:
+  device: /dev/ttyUSB0
+  baudrate: 115200
+  landing_target_rate_hz: 20
+  maximum_estimate_age_ms: 100

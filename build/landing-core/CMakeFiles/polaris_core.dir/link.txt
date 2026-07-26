@@ -1,0 +1,2 @@
+/usr/bin/ar qc libpolaris_core.a CMakeFiles/polaris_core.dir/src/camera/frame_ring_buffer.cpp.o CMakeFiles/polaris_core.dir/src/camera/camera_service.cpp.o CMakeFiles/polaris_core.dir/src/detector/beacon_detector.cpp.o CMakeFiles/polaris_core.dir/src/detector/geometric_matcher.cpp.o CMakeFiles/polaris_core.dir/src/web/debug_frame_publisher.cpp.o CMakeFiles/polaris_core.dir/src/common/config.cpp.o
+/usr/bin/ranlib libpolaris_core.a

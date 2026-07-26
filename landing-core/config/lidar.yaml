@@ -1,0 +1,5 @@
+lidar:
+  enabled: true
+  device: /dev/ttyUSB1
+  baudrate: 115200
+  timeout_ms: 200

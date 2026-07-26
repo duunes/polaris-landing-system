@@ -1,0 +1,3 @@
+frame_ring_buffer 52 0.000438602
+beacon_detector 45 0.0152296
+---

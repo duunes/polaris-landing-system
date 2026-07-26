@@ -1,0 +1,19 @@
+detector:
+  threshold_mode: fixed
+  threshold: 180
+  min_blob_area: 5
+  max_blob_area: 500
+  min_circularity: 0.65
+  min_intensity: 180
+  max_eccentricity: 0.85
+  adaptive_block_size: 31
+  adaptive_c: 5.0
+  morphology_open_size: 1
+  morphology_close_size: 3
+  use_subpixel: true
+  subpixel_window: 5
+  max_candidate_blobs: 40
+  match_max_distance_ratio: 0.18
+  min_matched_leds: 10
+  max_reprojection_error_px: 2.0
+  min_confidence: 0.75

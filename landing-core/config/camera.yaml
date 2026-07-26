@@ -16,6 +16,9 @@ detector:
   mode: beacon
   threshold_mode: fixed
   threshold: 20
+  # Zweite Schwelle trennt bei 10 cm die weißen Kerne trotz verbundener Halos.
+  near_high_threshold_enabled: true
+  near_high_threshold: 180
   adaptive_block_size: 31
   adaptive_c: 5.0
   morphology_open_size: 1
@@ -27,7 +30,11 @@ detector:
   max_eccentricity: 0.98
   use_subpixel: true
   subpixel_window: 5
-  max_candidate_blobs: 40
+  # Harte Laufzeitgrenzen für Szenen mit vielen Lampen/Reflexionen.
+  max_candidate_blobs: 20
+  max_templates_per_led_count: 3
+  clutter_candidate_threshold: 40
+  clutter_full_min_confidence: 0.85
   match_max_distance_ratio: 0.18
   min_matched_leds: 10
   min_confidence: 0.75
@@ -50,7 +57,8 @@ detector:
   temporal_motion_max_step_px: 50
   hierarchical_rings_enabled: true
   acquire_min_rings: 2
-  track_timeout_frames: 30
+  # Fehl-Locks dürfen die globale Wiedererfassung nicht eine Sekunde sperren.
+  track_timeout_frames: 6
   track_min_confidence: 0.60
   track_max_center_jump_px: 120
   track_min_scale_ratio: 0.5
@@ -61,8 +69,35 @@ detector:
   kalman_measurement_noise_px: 5
   kalman_gate_sigma: 4
   near_single_ring_acquire: true
-  near_single_ring_min_radius_px: 25
-  near_single_ring_min_confidence: 0.85
+  # Ein 5er-Ring wird nach dem Lock direkt verfolgt. Der erste Lock braucht
+  # einmal die 200-ms-Signatur, da fünf statische Raumlichter geometrisch
+  # nicht sicher von dem monochromen Beacon unterscheidbar sind.
+  near_single_ring_requires_temporal_signature: true
+  near_single_ring_min_radius_px: 10
+  near_single_ring_min_confidence: 0.80
+  # Fernbereich: verschmolzene LEDs nur als bestätigten Blinkcluster verfolgen.
+  coarse_enabled: true
+  # 5-%-Beacon bei 200 us erreicht nicht zuverlässig den Nahbereichswert 180.
+  # Die zeitliche 200-ms-Signatur trennt ihn trotzdem von statischen Lichtern.
+  coarse_threshold: 60
+  coarse_min_component_area: 2
+  # Einzelne Beacon-LEDs bleiben klein; große Lampen, Fenster und Reflexe
+  # dürfen die Auswahl des Blinkclusters nicht dominieren.
+  coarse_max_component_area: 100
+  coarse_cluster_radius_px: 50
+  # Zwei wiederkehrende 3x200-ms-Zyklen verhindern statische IR-Falschziele.
+  coarse_confirm_frames: 30
+  coarse_timeout_frames: 8
+  coarse_geometry_stride: 6
+  coarse_max_step_px: 90
+  coarse_min_size_variation: 0.08
+  coarse_phase_frames: 6
+  coarse_cycle_frames: 18
+  coarse_min_phase_delta: 0.08
+  coarse_max_cycle_error_ratio: 0.65
+  coarse_acquire_border_margin_px: 60
+  coarse_min_phase_separation: 0.10
+  coarse_max_phase_scatter_ratio: 0.40
   # Wird von der Web-Anlernseite erzeugt und hat Vorrang, sobald sie existiert.
   led_model_file: /home/rouven/polaris-landing-system/landing-core/config/learned_pattern.yaml
   # As-built planar beacon coordinates. Replace with surveyed values.

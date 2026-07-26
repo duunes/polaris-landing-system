@@ -1,18 +1,18 @@
-Start testing: Jul 26 02:20 CEST
+Start testing: Jul 26 14:44 CEST
 ----------------------------------------------------------
 1/2 Testing: frame_ring_buffer
 1/2 Test: frame_ring_buffer
 Command: "/home/rouven/polaris-landing-system/build/landing-core/frame_ring_buffer_test"
 Directory: /home/rouven/polaris-landing-system/build/landing-core
-"frame_ring_buffer" start time: Jul 26 02:20 CEST
+"frame_ring_buffer" start time: Jul 26 14:44 CEST
 Output:
 ----------------------------------------------------------
 frame_ring_buffer_test passed
 <end of output>
-Test time =   0.02 sec
+Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"frame_ring_buffer" end time: Jul 26 02:20 CEST
+"frame_ring_buffer" end time: Jul 26 14:44 CEST
 "frame_ring_buffer" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -20,17 +20,17 @@ Test Passed.
 2/2 Test: beacon_detector
 Command: "/home/rouven/polaris-landing-system/build/landing-core/beacon_detector_test"
 Directory: /home/rouven/polaris-landing-system/build/landing-core
-"beacon_detector" start time: Jul 26 02:20 CEST
+"beacon_detector" start time: Jul 26 14:44 CEST
 Output:
 ----------------------------------------------------------
-moving detected=1 temporal=1 frames=18 blobs=15 matched=10 conf=0.973527
+moving detected=1 temporal=1 frames=18 blobs=15 matched=15 conf=0.934998
 beacon_detector_test passed
 <end of output>
-Test time =   0.69 sec
+Test time =   0.56 sec
 ----------------------------------------------------------
 Test Passed.
-"beacon_detector" end time: Jul 26 02:20 CEST
+"beacon_detector" end time: Jul 26 14:44 CEST
 "beacon_detector" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Jul 26 02:20 CEST
+End testing: Jul 26 14:44 CEST

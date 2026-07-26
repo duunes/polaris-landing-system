@@ -92,13 +92,39 @@ int main() {
                      cv::Point2d{410.0, 285.0}) < 5.0,
             "single ring did not preserve the complete beacon center");
 
-    polaris::detector::BeaconDetector near_detector(detector_config);
+    auto near_config = detector_config;
+    near_config.near_single_ring_requires_temporal_signature = false;
+    polaris::detector::BeaconDetector near_detector(near_config);
     frame.image = partial;
     const auto near_acquisition = near_detector.detect(frame);
     require(near_acquisition.detected,
             "large clean single ring did not acquire in near mode");
     require(near_acquisition.visible_ring_count == 1,
             "near acquisition did not select a single ring");
+
+    auto five_led_config = detector_config;
+    five_led_config.near_single_ring_requires_temporal_signature = false;
+    five_led_config.led_models = {std::vector<cv::Point2f>(
+        detector_config.led_model.begin(),
+        detector_config.led_model.begin() + 5)};
+    polaris::detector::BeaconDetector five_led_profile_detector(five_led_config);
+    const auto five_led_profile_detection =
+        five_led_profile_detector.detect(frame);
+    require(five_led_profile_detection.detected,
+            "standalone five-LED distance profile was not detected");
+
+    auto ten_led_config = detector_config;
+    ten_led_config.near_single_ring_requires_temporal_signature = false;
+    ten_led_config.led_models = {std::vector<cv::Point2f>(
+        detector_config.led_model.begin(),
+        detector_config.led_model.begin() + 10)};
+    polaris::detector::BeaconDetector ten_led_profile_detector(ten_led_config);
+    const auto ten_led_partial_detection =
+        ten_led_profile_detector.detect(frame);
+    require(ten_led_partial_detection.detected,
+            "single ring from a ten-LED distance profile was not detected");
+    require(ten_led_partial_detection.visible_ring_count == 1,
+            "ten-LED distance profile did not fall back to one ring");
 
     cv::Mat negative = cv::Mat::zeros(600, 800, CV_8UC1);
     cv::circle(negative, {100, 100}, 5, cv::Scalar{255}, cv::FILLED);
@@ -157,5 +183,48 @@ int main() {
             "motion-compensated blinking beacon was not detected");
     require(moving_detection.visible_ring_count >= 2,
             "moving blinking beacon did not combine its rings");
+
+    auto coarse_config = detector_config;
+    coarse_config.temporal_enabled = false;
+    coarse_config.coarse_enabled = true;
+    coarse_config.coarse_threshold = 180;
+    coarse_config.coarse_confirm_frames = 12;
+    coarse_config.coarse_phase_frames = 2;
+    coarse_config.coarse_cycle_frames = 6;
+    polaris::detector::BeaconDetector coarse_detector(coarse_config);
+    polaris::detector::BeaconDetection coarse_detection;
+    for (int index = 0; index < 14; ++index) {
+        frame.image = cv::Mat::zeros(600, 800, CV_8UC1);
+        const int radius = std::array{4, 8, 12}[
+            static_cast<std::size_t>((index / 2) % 3)];
+        const cv::Point center{300 + index, 250};
+        for (int point = 0; point < 3; ++point) {
+            const double phase = 2.0 * CV_PI * point / 3.0;
+            cv::circle(frame.image,
+                {center.x + static_cast<int>(radius * std::cos(phase)),
+                 center.y + static_cast<int>(radius * std::sin(phase))},
+                2, cv::Scalar{245}, cv::FILLED);
+        }
+        frame.monotonic_time += std::chrono::milliseconds(33);
+        coarse_detection = coarse_detector.detect(frame);
+    }
+    require(coarse_detection.coarse_detected,
+            "compact varying far-range cluster did not enter coarse mode");
+    require(!coarse_detection.detected,
+            "coarse cluster must not claim a precision geometric detection");
+    require(coarse_detection.track_state == "COARSE",
+            "far-range cluster state is not COARSE");
+
+    polaris::detector::BeaconDetector remote_detector(coarse_config);
+    polaris::detector::BeaconDetection remote_detection;
+    for (int index = 0; index < 14; ++index) {
+        frame.image = cv::Mat::zeros(600, 800, CV_8UC1);
+        cv::circle(frame.image, {300 + index, 250}, 4,
+                   cv::Scalar{245}, cv::FILLED);
+        frame.monotonic_time += std::chrono::milliseconds(33);
+        remote_detection = remote_detector.detect(frame);
+    }
+    require(!remote_detection.coarse_detected,
+            "static remote-control IR light was accepted as beacon");
     std::cout << "beacon_detector_test passed\n";
 }

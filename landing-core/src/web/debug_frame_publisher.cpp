@@ -119,6 +119,8 @@ void DebugFramePublisher::publish(const Pending& pending) {
                << ",\"visible_ring_count\":" << detection.visible_ring_count
                << ",\"track_locked\":"
                << (detection.track_locked ? "true" : "false")
+               << ",\"coarse_detected\":"
+               << (detection.coarse_detected ? "true" : "false")
                << ",\"track_state\":\"" << detection.track_state << "\""
                << ",\"processing_time_ms\":" << detection.processing_time_ms
                << ",\"camera_fps\":" << pending.camera_fps

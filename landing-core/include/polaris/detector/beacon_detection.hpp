@@ -28,6 +28,7 @@ struct BeaconDetection {
     std::size_t temporal_frame_count{};
     std::size_t visible_ring_count{};
     bool track_locked{false};
+    bool coarse_detected{false};
     std::string track_state{"SEARCH"};
     std::vector<Blob> blobs;
     std::vector<cv::Point2f> matched_image_points;

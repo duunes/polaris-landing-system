@@ -21,6 +21,12 @@ public:
         const cv::Mat& gray, const BeaconDetection& detection) const;
 
 private:
+    struct CoarseObservation {
+        cv::Point2d center;
+        double area{};
+        double radius{};
+        std::chrono::steady_clock::time_point time;
+    };
     struct TemporalFrame {
         cv::Mat image;
         cv::Point2d shift_to_latest;
@@ -39,6 +45,8 @@ private:
     [[nodiscard]] cv::Point2d predictKalman(
         std::chrono::steady_clock::time_point time);
     void correctKalman(const cv::Point2d& center, double measurement_noise);
+    void updateCoarseTrack(
+        const cv::Mat& gray, std::chrono::steady_clock::time_point time);
     common::DetectorConfig config_;
     std::vector<MatcherSpec> matchers_;
     std::deque<TemporalFrame> temporal_frames_;
@@ -51,10 +59,19 @@ private:
     cv::Point2d last_track_center_;
     double last_track_scale_{};
     std::size_t track_miss_frames_{};
+    std::size_t last_matcher_index_{static_cast<std::size_t>(-1)};
     bool kalman_initialized_{false};
     Eigen::Vector4d kalman_state_{Eigen::Vector4d::Zero()};
     Eigen::Matrix4d kalman_covariance_{Eigen::Matrix4d::Identity()};
     std::chrono::steady_clock::time_point kalman_time_;
+    std::deque<CoarseObservation> coarse_history_;
+    bool coarse_locked_{false};
+    cv::Point2d coarse_center_;
+    cv::Point2d coarse_velocity_;
+    std::chrono::steady_clock::time_point coarse_time_;
+    std::size_t coarse_miss_frames_{};
+    std::uint64_t coarse_sequence_{};
+    double coarse_confidence_{};
 };
 
 }  // namespace polaris::detector

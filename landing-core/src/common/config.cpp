@@ -1,6 +1,7 @@
 #include "polaris/common/config.hpp"
 
 #include <yaml-cpp/yaml.h>
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -56,6 +57,12 @@ AppConfig loadConfig(const std::filesystem::path& path) {
         out.detector.threshold_mode =
             valueOr(detector, "threshold_mode", out.detector.threshold_mode);
         out.detector.threshold = valueOr(detector, "threshold", out.detector.threshold);
+        out.detector.near_high_threshold_enabled = valueOr(
+            detector, "near_high_threshold_enabled",
+            out.detector.near_high_threshold_enabled);
+        out.detector.near_high_threshold = valueOr(
+            detector, "near_high_threshold",
+            out.detector.near_high_threshold);
         out.detector.adaptive_block_size =
             valueOr(detector, "adaptive_block_size", out.detector.adaptive_block_size);
         out.detector.adaptive_c =
@@ -80,6 +87,15 @@ AppConfig loadConfig(const std::filesystem::path& path) {
             valueOr(detector, "subpixel_window", out.detector.subpixel_window);
         out.detector.max_candidate_blobs =
             valueOr(detector, "max_candidate_blobs", out.detector.max_candidate_blobs);
+        out.detector.max_templates_per_led_count = valueOr(
+            detector, "max_templates_per_led_count",
+            out.detector.max_templates_per_led_count);
+        out.detector.clutter_candidate_threshold = valueOr(
+            detector, "clutter_candidate_threshold",
+            out.detector.clutter_candidate_threshold);
+        out.detector.clutter_full_min_confidence = valueOr(
+            detector, "clutter_full_min_confidence",
+            out.detector.clutter_full_min_confidence);
         out.detector.match_max_distance_ratio = valueOr(
             detector, "match_max_distance_ratio", out.detector.match_max_distance_ratio);
         out.detector.min_matched_leds =
@@ -137,12 +153,64 @@ AppConfig loadConfig(const std::filesystem::path& path) {
         out.detector.near_single_ring_acquire = valueOr(
             detector, "near_single_ring_acquire",
             out.detector.near_single_ring_acquire);
+        out.detector.near_single_ring_requires_temporal_signature = valueOr(
+            detector, "near_single_ring_requires_temporal_signature",
+            out.detector.near_single_ring_requires_temporal_signature);
         out.detector.near_single_ring_min_radius_px = valueOr(
             detector, "near_single_ring_min_radius_px",
             out.detector.near_single_ring_min_radius_px);
         out.detector.near_single_ring_min_confidence = valueOr(
             detector, "near_single_ring_min_confidence",
             out.detector.near_single_ring_min_confidence);
+        out.detector.coarse_enabled = valueOr(
+            detector, "coarse_enabled", out.detector.coarse_enabled);
+        out.detector.coarse_threshold = valueOr(
+            detector, "coarse_threshold", out.detector.coarse_threshold);
+        out.detector.coarse_min_component_area = valueOr(
+            detector, "coarse_min_component_area",
+            out.detector.coarse_min_component_area);
+        out.detector.coarse_max_component_area = valueOr(
+            detector, "coarse_max_component_area",
+            out.detector.coarse_max_component_area);
+        out.detector.coarse_cluster_radius_px = valueOr(
+            detector, "coarse_cluster_radius_px",
+            out.detector.coarse_cluster_radius_px);
+        out.detector.coarse_confirm_frames = valueOr(
+            detector, "coarse_confirm_frames",
+            out.detector.coarse_confirm_frames);
+        out.detector.coarse_timeout_frames = valueOr(
+            detector, "coarse_timeout_frames",
+            out.detector.coarse_timeout_frames);
+        out.detector.coarse_geometry_stride = valueOr(
+            detector, "coarse_geometry_stride",
+            out.detector.coarse_geometry_stride);
+        out.detector.coarse_max_step_px = valueOr(
+            detector, "coarse_max_step_px",
+            out.detector.coarse_max_step_px);
+        out.detector.coarse_min_size_variation = valueOr(
+            detector, "coarse_min_size_variation",
+            out.detector.coarse_min_size_variation);
+        out.detector.coarse_phase_frames = valueOr(
+            detector, "coarse_phase_frames",
+            out.detector.coarse_phase_frames);
+        out.detector.coarse_cycle_frames = valueOr(
+            detector, "coarse_cycle_frames",
+            out.detector.coarse_cycle_frames);
+        out.detector.coarse_min_phase_delta = valueOr(
+            detector, "coarse_min_phase_delta",
+            out.detector.coarse_min_phase_delta);
+        out.detector.coarse_max_cycle_error_ratio = valueOr(
+            detector, "coarse_max_cycle_error_ratio",
+            out.detector.coarse_max_cycle_error_ratio);
+        out.detector.coarse_acquire_border_margin_px = valueOr(
+            detector, "coarse_acquire_border_margin_px",
+            out.detector.coarse_acquire_border_margin_px);
+        out.detector.coarse_min_phase_separation = valueOr(
+            detector, "coarse_min_phase_separation",
+            out.detector.coarse_min_phase_separation);
+        out.detector.coarse_max_phase_scatter_ratio = valueOr(
+            detector, "coarse_max_phase_scatter_ratio",
+            out.detector.coarse_max_phase_scatter_ratio);
         out.detector.led_model_file =
             valueOr(detector, "led_model_file", std::string{});
         YAML::Node model = detector["led_model_xy_m"];
@@ -162,9 +230,10 @@ AppConfig loadConfig(const std::filesystem::path& path) {
                         points.emplace_back(
                             point[0].as<float>(), point[1].as<float>());
                     }
-                    if (points.size() != 15) {
+                    if (points.size() != 5 && points.size() != 10 &&
+                        points.size() != 15) {
                         throw std::runtime_error(
-                            "each learned template must contain exactly 15 points");
+                            "each learned template must contain 5, 10, or 15 points");
                     }
                     out.detector.led_models.push_back(std::move(points));
                 }
@@ -202,6 +271,8 @@ AppConfig loadConfig(const std::filesystem::path& path) {
         throw std::runtime_error("invalid camera dimensions, fps, buffer, or reconnect values");
     }
     if (out.detector.threshold < 0 || out.detector.threshold > 255 ||
+        out.detector.near_high_threshold < 0 ||
+        out.detector.near_high_threshold > 255 ||
         out.detector.min_blob_area <= 0.0 ||
         out.detector.max_blob_area < out.detector.min_blob_area ||
         out.detector.min_circularity < 0.0 || out.detector.min_circularity > 1.0 ||
@@ -233,15 +304,66 @@ AppConfig loadConfig(const std::filesystem::path& path) {
         out.detector.near_single_ring_min_radius_px <= 0.0 ||
         out.detector.near_single_ring_min_confidence < 0.0 ||
         out.detector.near_single_ring_min_confidence > 1.0 ||
+        out.detector.coarse_threshold < 0 ||
+        out.detector.coarse_threshold > 255 ||
+        out.detector.coarse_min_component_area <= 0 ||
+        out.detector.coarse_max_component_area <
+            out.detector.coarse_min_component_area ||
+        out.detector.coarse_cluster_radius_px <= 0.0 ||
+        out.detector.coarse_confirm_frames < 3 ||
+        out.detector.coarse_timeout_frames == 0 ||
+        out.detector.coarse_geometry_stride == 0 ||
+        out.detector.coarse_max_step_px <= 0.0 ||
+        out.detector.coarse_min_size_variation < 0.0 ||
+        out.detector.coarse_phase_frames == 0 ||
+        out.detector.coarse_cycle_frames <=
+            out.detector.coarse_phase_frames ||
+        out.detector.coarse_confirm_frames <=
+            out.detector.coarse_cycle_frames ||
+        out.detector.coarse_min_phase_delta <= 0.0 ||
+        out.detector.coarse_max_cycle_error_ratio <= 0.0 ||
+        out.detector.coarse_max_cycle_error_ratio >= 1.0 ||
+        out.detector.coarse_acquire_border_margin_px < 0 ||
+        out.detector.coarse_min_phase_separation <= 0.0 ||
+        out.detector.coarse_max_phase_scatter_ratio <= 0.0 ||
+        out.detector.coarse_max_phase_scatter_ratio >= 1.0 ||
         out.detector.max_candidate_blobs < out.detector.min_matched_leds ||
+        out.detector.max_templates_per_led_count == 0 ||
+        out.detector.clutter_candidate_threshold == 0 ||
+        out.detector.clutter_full_min_confidence < 0.0 ||
+        out.detector.clutter_full_min_confidence > 1.0 ||
         out.detector.min_matched_leds < 4 ||
-        out.detector.min_matched_leds > out.detector.led_model.size()) {
+        out.detector.min_matched_leds >
+            std::ranges::max(out.detector.led_models, {},
+                             [](const auto& model) { return model.size(); }).size()) {
         throw std::runtime_error("invalid detector threshold, blob, confidence, or model values");
     }
     if (out.detector.threshold_mode != "fixed" &&
         out.detector.threshold_mode != "otsu" &&
         out.detector.threshold_mode != "adaptive") {
         throw std::runtime_error("detector.threshold_mode must be fixed, otsu, or adaptive");
+    }
+    if (std::ranges::any_of(out.detector.led_models, [](const auto& model) {
+            return model.size() != 5 && model.size() != 10 &&
+                   model.size() != 15;
+        })) {
+        throw std::runtime_error(
+            "detector templates must contain 5, 10, or 15 points");
+    }
+    {
+        std::vector<std::vector<cv::Point2f>> limited;
+        for (const std::size_t point_count : {5U, 10U, 15U}) {
+            std::vector<std::vector<cv::Point2f>> group;
+            for (const auto& model : out.detector.led_models) {
+                if (model.size() == point_count) group.push_back(model);
+            }
+            const std::size_t begin = group.size() >
+                    out.detector.max_templates_per_led_count
+                ? group.size() - out.detector.max_templates_per_led_count : 0;
+            limited.insert(limited.end(), group.begin() +
+                static_cast<std::ptrdiff_t>(begin), group.end());
+        }
+        out.detector.led_models = std::move(limited);
     }
     if (out.detector.adaptive_block_size < 3 ||
         out.detector.adaptive_block_size % 2 == 0) {

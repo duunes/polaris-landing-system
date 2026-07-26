@@ -95,7 +95,7 @@ function renderGuidance(s){
  guidanceContext.moveTo(cx-28,cy);guidanceContext.lineTo(cx+28,cy);
  guidanceContext.moveTo(cx,cy-28);guidanceContext.lineTo(cx,cy+28);
  guidanceContext.stroke();
- if(!s.track_locked||!Number.isFinite(s.center_x_px)||!Number.isFinite(s.center_y_px)){
+ if((!s.track_locked&&!s.coarse_detected)||!Number.isFinite(s.center_x_px)||!Number.isFinite(s.center_y_px)){
   document.getElementById('errorxy').textContent='kein Lock';
   document.getElementById('command').textContent='HOLD';
   return;
@@ -108,9 +108,11 @@ function renderGuidance(s){
                                    guidanceContext.moveTo(p.x,p.y));
  guidanceContext.strokeStyle='rgba(113,183,255,.65)';guidanceContext.lineWidth=3;
  guidanceContext.stroke();
- drawArrow(cx,cy,tx,ty,s.track_state==='COAST'?'#ffd166':'#28e0d1');
+ const guidanceColor=s.coarse_detected?'#ff9f43':
+  (s.track_state==='COAST'?'#ffd166':'#28e0d1');
+ drawArrow(cx,cy,tx,ty,guidanceColor);
  guidanceContext.beginPath();guidanceContext.arc(tx,ty,10,0,Math.PI*2);
- guidanceContext.fillStyle=s.track_state==='COAST'?'#ffd166':'#28e0d1';
+ guidanceContext.fillStyle=guidanceColor;
  guidanceContext.fill();
  const errorX=s.center_x_px-sourceWidth/2,errorY=s.center_y_px-sourceHeight/2;
  const commandX=Math.max(-1,Math.min(1,errorX/(sourceWidth*.5)));
@@ -122,7 +124,8 @@ function renderGuidance(s){
 }
 function updateStatus(s){
   const d=document.getElementById('detected');
-  d.textContent=s.detected?'ERKANNT':'NEIN'; d.className='value '+(s.detected?'ok':'bad');
+  d.textContent=s.detected?'ERKANNT':(s.coarse_detected?'COARSE':'NEIN');
+  d.className='value '+((s.detected||s.coarse_detected)?'ok':'bad');
   confidence.textContent=(s.confidence??0).toFixed(2);
   blobs.textContent=s.candidate_blobs??0; matched.textContent=s.matched_leds??0;
   latency.textContent=(s.processing_time_ms??0).toFixed(1)+' ms';
@@ -166,15 +169,25 @@ border-radius:7px;background:#e8edf2;color:#111;text-decoration:none;cursor:poin
 .hint{color:#aab4c0;line-height:1.55}.count{font-size:22px;color:#71b7ff}
 </style></head><body><main class="wrap">
 <h1>Blinksequenz anlernen</h1>
-<p class="hint">Markiere pro eingefrorenem Bild genau die fünf gerade
-leuchtenden LEDs. Übernimm danach die Phase und friere ein Bild mit dem nächsten
-Ring ein. Nach drei unterschiedlichen Phasen werden die 15 Punkte automatisch
-über ihren gemeinsamen Mittelpunkt ausgerichtet. Punkt- und Ringreihenfolge
-sind egal.</p>
+<p class="hint">Lege Entfernung und sichtbare LED-Anzahl für dieses Profil
+fest. Markiere pro eingefrorenem Bild die fünf gerade leuchtenden LEDs.
+Teilprofile mit 5 oder 10 LEDs sind für Nah-/Fernbereiche gedacht; 15 LEDs
+bilden das vollständige Muster. Punkt- und Ringreihenfolge sind egal.</p>
+<div>
+ <label>Entfernung: <input id="distance" type="number" min="0.1" step="0.1"
+ value="2.0"> m</label>
+ <label style="margin-left:16px">Sichtbare LEDs:
+  <select id="visibleLeds" onchange="resetSequence()">
+   <option value="15">15 (3 Ringe)</option>
+   <option value="10">10 (2 Ringe)</option>
+   <option value="5">5 (1 Ring)</option>
+  </select>
+ </label>
+</div>
 <div class="stage"><img id="image" src="/snapshot.jpg?freeze=1"><canvas id="marks"></canvas></div>
-<div>Phase <strong id="phaseNumber">1</strong>/3:
+<div>Phase <strong id="phaseNumber">1</strong>/<strong id="phaseTarget">3</strong>:
  <span class="count"><span id="count">0</span>/5</span>
- · übernommene LEDs: <strong id="total">0</strong>/15
+ · übernommene LEDs: <strong id="total">0</strong>/<strong id="ledTarget">15</strong>
  · gespeicherte Ansichten: <strong id="samples">–</strong></div>
 <div>
  <button onclick="undo()">Letzten Punkt löschen</button>
@@ -186,6 +199,7 @@ sind egal.</p>
 </main><script>
 const image=document.getElementById('image'),canvas=document.getElementById('marks');
 const ctx=canvas.getContext('2d'),points=[],phases=[];
+function requiredPhases(){return Number(document.getElementById('visibleLeds').value)/5}
 function fit(){canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;draw()}
 image.onload=fit;window.addEventListener('resize',draw);
 canvas.addEventListener('click',e=>{
@@ -205,15 +219,17 @@ function resetSequence(){phases.length=0;clearAll();updateProgress();reloadImage
  document.getElementById('status').textContent=
   'Sequenz verworfen. Bitte mit einer neuen Blinkphase beginnen.'}
 function updateProgress(){
+ const required=requiredPhases();
  phaseNumber.textContent=phases.length+1;total.textContent=phases.length*5;
- phaseButton.textContent=phases.length===2?'Dritte Phase übernehmen und Muster speichern':
+ phaseTarget.textContent=required;ledTarget.textContent=required*5;
+ phaseButton.textContent=phases.length===required-1?'Phase übernehmen und Profil speichern':
   'Phase übernehmen und nächstes Bild einfrieren';
 }
 function acceptPhase(){
  const status=document.getElementById('status');
  if(points.length!==5){status.textContent='Bitte genau fünf leuchtende LEDs markieren.';return}
  phases.push(points.map(p=>({x:p.x,y:p.y})));clearAll();updateProgress();
- if(phases.length<3){
+ if(phases.length<requiredPhases()){
   status.textContent='Phase übernommen. Jetzt einen anderen leuchtenden Ring markieren.';
   image.src='/snapshot.jpg?freeze='+Date.now();return;
  }
@@ -232,13 +248,18 @@ async function saveSequence(){
  const combined=[];
  phases.forEach((phase,i)=>phase.forEach(p=>combined.push(
   {x:p.x+target.x-centers[i].x,y:p.y+target.y-centers[i].y})));
- status.textContent='Drei Blinkphasen werden ausgerichtet und gespeichert …';
+ const distance=Number(document.getElementById('distance').value);
+ if(!Number.isFinite(distance)||distance<=0){
+  status.textContent='Bitte eine gültige Entfernung größer null eingeben.';return;
+ }
+ status.textContent='Entfernungsprofil wird ausgerichtet und gespeichert …';
  try{const r=await fetch('/api/patterns',{method:'POST',headers:{'Content-Type':'application/json'},
  body:JSON.stringify({points:combined,sequence_phases:phases,
+                     distance_m:distance,
                      width:canvas.width,height:canvas.height})});
  const data=await r.json();if(!r.ok)throw Error(data.error||'Speichern fehlgeschlagen');
  samples.textContent=data.sample_count;
- status.textContent='Blinksequenz '+data.sample_count+' gespeichert. Weitere Sequenz markieren '+
+ status.textContent='Profil bei '+distance.toFixed(1)+' m gespeichert. Weitere Sequenz markieren '+
   'oder Landing Core neu starten, um das Gesamtmodell zu aktivieren.';
  phases.length=0;clearAll();updateProgress();image.src='/snapshot.jpg?freeze='+Date.now();
  }catch(e){status.textContent='Fehler: '+e.message}
@@ -289,8 +310,11 @@ class PolarisHandler(server.BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             points = payload.get("points", [])
             width, height = int(payload["width"]), int(payload["height"])
-            if len(points) != 15 or width <= 0 or height <= 0:
-                raise ValueError("Genau 15 Punkte und eine gültige Bildgröße sind erforderlich")
+            if len(points) not in (5, 10, 15) or width <= 0 or height <= 0:
+                raise ValueError("5, 10 oder 15 Punkte und eine gültige Bildgröße sind erforderlich")
+            distance_m = float(payload["distance_m"])
+            if not math.isfinite(distance_m) or distance_m <= 0:
+                raise ValueError("Die Entfernung muss größer null sein")
             coordinates = [(float(point["x"]), float(point["y"])) for point in points]
             if any(not (math.isfinite(x) and math.isfinite(y) and
                         0 <= x < width and 0 <= y < height) for x, y in coordinates):
@@ -298,10 +322,10 @@ class PolarisHandler(server.BaseHTTPRequestHandler):
             sequence_phases = payload.get("sequence_phases")
             if sequence_phases is not None:
                 if (not isinstance(sequence_phases, list) or
-                        len(sequence_phases) != 3 or
+                        len(sequence_phases) != len(points) // 5 or
                         any(not isinstance(phase, list) or len(phase) != 5
                             for phase in sequence_phases)):
-                    raise ValueError("Eine Sequenz muss aus drei Phasen mit je fünf LEDs bestehen")
+                    raise ValueError("Das Profil benötigt eine Phase je fünf LEDs")
                 sequence_phases = [
                     [(float(point["x"]), float(point["y"])) for point in phase]
                     for phase in sequence_phases
@@ -311,13 +335,14 @@ class PolarisHandler(server.BaseHTTPRequestHandler):
                        for phase in sequence_phases for x, y in phase):
                     raise ValueError("Ein Phasenpunkt liegt außerhalb des Bildes")
             result = self._store_pattern(
-                coordinates, width, height, sequence_phases)
+                coordinates, width, height, sequence_phases, distance_m)
             self._send_bytes(json.dumps(result).encode(), "application/json")
         except (ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
             self._send_bytes(json.dumps({"error": str(error)}).encode(),
                              "application/json", 400)
 
-    def _store_pattern(self, points, width, height, sequence_phases=None):
+    def _store_pattern(self, points, width, height, sequence_phases=None,
+                       distance_m=None):
         center_x = sum(point[0] for point in points) / len(points)
         center_y = sum(point[1] for point in points) / len(points)
         rms = math.sqrt(sum((x-center_x)**2 + (y-center_y)**2 for x, y in points)
@@ -335,6 +360,8 @@ class PolarisHandler(server.BaseHTTPRequestHandler):
             metadata = {"timestamp": timestamp, "image": image_name,
                         "width": width, "height": height, "points_px": points,
                         "normalized_points": normalized,
+                        "distance_m": distance_m,
+                        "visible_led_count": len(points),
                         "capture_mode": ("three_phase_sequence"
                                          if sequence_phases else "single_frame")}
             if sequence_phases:
@@ -343,6 +370,7 @@ class PolarisHandler(server.BaseHTTPRequestHandler):
                 json.dumps(metadata, indent=2), encoding="utf-8")
             samples = self._load_normalized_samples()
             representative = self._representative_pattern(samples)
+            profiles = self._load_distance_profiles()
             self.pattern_file.parent.mkdir(parents=True, exist_ok=True)
             part = self.pattern_file.with_suffix(self.pattern_file.suffix + ".part")
             lines = [
@@ -356,6 +384,11 @@ class PolarisHandler(server.BaseHTTPRequestHandler):
             for sample in samples:
                 lines.append("  -")
                 lines.extend(f"    - [{x:.9f}, {y:.9f}]" for x, y in sample)
+            lines.append("distance_profiles:")
+            for profile in profiles:
+                lines.append(f"  - distance_m: {profile['distance_m']:.3f}")
+                lines.append(
+                    f"    visible_led_count: {profile['visible_led_count']}")
             part.write_text("\n".join(lines) + "\n", encoding="utf-8")
             os.replace(part, self.pattern_file)
         return {"saved": True, "point_count": len(points),
@@ -369,7 +402,7 @@ class PolarisHandler(server.BaseHTTPRequestHandler):
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))
                 points = [(float(x), float(y)) for x, y in data["normalized_points"]]
-                if len(points) == 15:
+                if len(points) in (5, 10, 15):
                     samples.append(points)
             except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError):
                 logging.warning("Ungültiges Annotationssample ignoriert: %s", path)
@@ -377,8 +410,31 @@ class PolarisHandler(server.BaseHTTPRequestHandler):
             raise ValueError("Kein gültiges Annotationssample vorhanden")
         return samples
 
+    def _load_distance_profiles(self):
+        profiles = []
+        for path in sorted(self.annotations_dir.glob("pattern_*.json")):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+                points = data["normalized_points"]
+                if len(points) not in (5, 10, 15):
+                    continue
+                distance = data.get("distance_m")
+                if distance is None:
+                    continue
+                distance = float(distance)
+                if math.isfinite(distance) and distance > 0:
+                    profiles.append({
+                        "distance_m": distance,
+                        "visible_led_count": len(points),
+                    })
+            except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError):
+                continue
+        return profiles
+
     @staticmethod
     def _representative_pattern(samples):
+        largest = max(len(sample) for sample in samples)
+        samples = [sample for sample in samples if len(sample) == largest]
         if len(samples) == 1:
             return samples[0]
 
